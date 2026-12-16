@@ -51,10 +51,10 @@ h1{letter-spacing:-.7px}.card{border:1px solid #e6e9f5;border-radius:22px;box-sh
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">School<span>Mate</span> <small style="font-size:11px;color:#91a0b8">v8</small></div><div class="date" id="today"></div></header>
+<header class="top"><div class="brand">School<span>Mate</span> <small style="font-size:11px;color:#91a0b8">v9</small></div><div class="date" id="today"></div></header>
 <h1>今日も、いい一日に。</h1><p class="sub">時間割と授業前の通知だけに、シンプルに。</p>
 <main class="grid">
-<section class="card next"><div class="eyebrow">NEXT CLASS</div><div class="nextname" id="nextName">時間割を読み込み中…</div><div class="meta" id="nextMeta"></div><div class="count" id="countdown"></div><div class="actions"><button class="btn small" onclick="exportCalendar()">カレンダーに時間割を登録</button></div><div class="hint" id="calendarStatus">iPadのカレンダーに登録すると、SchoolMateを閉じていても授業5分前に通知できます。</div></section>
+<section class="card next"><div class="eyebrow">NEXT CLASS</div><div class="nextname" id="nextName">時間割を読み込み中…</div><div class="meta" id="nextMeta"></div><div class="count" id="countdown"></div><div class="actions"><button class="btn small" onclick="exportCalendar()">カレンダー更新ファイルを作成</button></div><div class="hint" id="calendarStatus">授業の変更・休講を反映するには、更新ファイルを作り直して、古いSchoolMate用カレンダーを削除してから新しいファイルを登録してね。</div><div class="hint" style="background:#fff;border:1px solid #dfe4ff;border-radius:12px;padding:11px;margin-top:10px"><strong>カレンダーの更新方法</strong><br>① 最初にSchoolMate用のカレンダーを1つ作って、そこへ登録する。<br>② 時間割を変更したら、このボタンでもう一度ファイルを作る。<br>③ 古いSchoolMate用カレンダーを削除し、新しいファイルを同じカレンダーとして登録する。<br>※SchoolMateからiPadのカレンダーを直接書き換える自動同期ではありません。休講にした授業は、新しいファイルには含まれません。</div></section>
 
 <section class="card" style="grid-column:1/-1"><h2>時間割</h2><div class="tabs" id="dayTabs"></div><div class="list" id="schedule"></div><div class="actions"><button class="btn secondary small" onclick="openClass()">＋ 授業を追加</button><button class="btn secondary small" onclick="openClassManager()">授業を管理・編集</button></div></section>
 <section class="card" style="grid-column:1/-1"><h2>日付ごとの時間割・授業変更</h2><p class="hint">火曜・木曜の1限を、その日だけ土曜日の何限にするか選べます。当日の休講・科目変更・時間変更にも対応します。</p><div class="field"><label for="specialDate">対象日</label><input id="specialDate" type="date" onchange="populateSaturdayPeriods();renderDayChangeSummary()"></div><div class="field"><label for="satPeriod">火曜・木曜の1限に入れる土曜日の授業</label><select id="satPeriod"><option value="">振替なし</option></select></div><div class="actions"><button class="btn small" onclick="saveSpecialPeriod()">この日の1限を設定</button><button class="btn secondary small" onclick="openDayEditor()">この日の時間割を変更</button><button class="btn danger small" onclick="clearDayChanges()">この日の変更を解除</button></div><div id="dayChangeSummary" class="hint" style="margin:12px 0 0"></div></section>
@@ -145,7 +145,7 @@ function exportCalendar(){
  lines.push('END:VCALENDAR');
  const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SchoolMate_時間割.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
- document.getElementById('calendarStatus').textContent='時間割をカレンダー用ファイルにしました。授業 '+count+' 件（今後365日分）です。ファイルを開いてカレンダーに追加してね。時間割を変更したら、もう一度書き出して更新してね。';
+ document.getElementById('calendarStatus').textContent='更新ファイルを作成したよ。授業 '+count+' 件（今後365日分）。iPadの「ファイル」で SchoolMate_時間割.ics を開いてカレンダーに追加してね。変更・休講を反映するときは、先に古いSchoolMate用カレンダーを削除してから、この新しいファイルを登録してね。各授業の5分前に通知する設定です。';
 }
 
 function modal(title,body,onSave){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;saveAction=onSave;document.getElementById('modalSave').onclick=()=>{if(saveAction())closeModal()};document.getElementById('modal').classList.add('show')}
