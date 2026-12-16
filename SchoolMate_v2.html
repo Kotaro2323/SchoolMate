@@ -20,11 +20,38 @@ h1{font-size:26px;margin:8px 0 4px}.sub{color:var(--muted);font-size:14px;margin
 .modal{position:fixed;inset:0;background:#15213b66;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.show{display:flex}.dialog{background:white;border-radius:18px;padding:20px;width:min(520px,100%);max-height:88vh;overflow:auto}.dialog .field textarea{padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;min-height:88px;resize:vertical}.dialog-actions .btn{min-width:88px}.dialog h3{margin:0 0 14px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0;font-size:13px;font-weight:700}.field input,.field select{padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 footer{text-align:center;color:#9aa5b5;font-size:11px;margin-top:25px}
 @media(max-width:760px){.wrap{padding:17px 13px 36px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.brand{font-size:22px}h1{font-size:23px}.card{padding:15px}.time{min-width:112px;font-size:16px}.item{flex-wrap:nowrap;gap:10px;padding:21px 13px}.item .subject{min-width:0;font-size:23px}.item-edit{margin-left:auto}.modal{padding:0;align-items:stretch}.dialog{width:100%;max-height:100dvh;height:100%;border-radius:0;padding:22px 18px;overflow:auto}.dialog-actions{position:sticky;bottom:-22px;background:#fff;padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}}
+
+/* SchoolMate v8: clearer, colorful timetable */
+:root{--blue:#5865e8;--ink:#202746;--muted:#77809b;--line:#e7e9f4;--bg:#f5f6fc}
+body{background:radial-gradient(ellipse at 8% 0%,#e8edff 0,transparent 34%),radial-gradient(ellipse at 95% 8%,#e8f8f5 0,transparent 30%),#f6f7fc}
+.wrap{max-width:1050px;padding-top:28px}
+.brand{font-size:26px;letter-spacing:-1px}.brand span{color:#5865e8}
+h1{letter-spacing:-.7px}.card{border:1px solid #e6e9f5;border-radius:22px;box-shadow:0 12px 32px #303b7010;padding:21px}
+.next{background:linear-gradient(125deg,#e8edff 0%,#f1efff 52%,#e8f8f5 100%);border-color:#dfe4ff}
+.nextname{font-size:30px;letter-spacing:-.6px}
+.tab{border:1px solid #e4e7f2;background:#fff;color:#69738e;border-radius:14px;padding:13px 20px;transition:.15s}
+.tab.active{background:linear-gradient(135deg,#5865e8,#7b67df);box-shadow:0 5px 14px #5865e83a}
+.item{position:relative;overflow:hidden;border:1px solid #e8eaf3;border-radius:17px;padding:20px 18px;background:linear-gradient(110deg,#fff,#fcfcff);box-shadow:0 3px 10px #26345b08;transition:transform .15s,border-color .15s}
+.item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--subject-color,#7c86e8)}
+.item:active{background:#f3f4ff;transform:scale(.995)}
+.time{min-width:120px;color:#68718e;font-size:15px;font-variant-numeric:tabular-nums}
+.subject{font-size:22px;color:var(--ink)}
+.item-edit{padding:7px 11px;border-radius:10px;background:#f0f1ff;color:#5964d8}
+.btn{background:linear-gradient(135deg,#5865e8,#7568df);border-radius:12px;padding:11px 15px;box-shadow:0 3px 8px #5865e81a}
+.btn.secondary{background:#eef0fb;color:#4c5682;box-shadow:none}.btn.danger{background:#fff0f1;color:#c34b5a;box-shadow:none}
+.field input,.field select{border-color:#e1e5f0;background:#fbfcff;border-radius:12px;min-height:44px}
+.dialog{border:1px solid #e6e9f5;box-shadow:0 20px 70px #17204430}
+.manage-row{gap:9px}.manage-row .btn{white-space:nowrap}
+.swap-row{padding:14px 0;border-bottom:1px solid var(--line)}.swap-row:last-of-type{border-bottom:0}
+.swap-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.swap-head strong{font-size:15px}.swap-head small{color:var(--muted)}
+.swap-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center}.swap-controls select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fbfcff;font:inherit;font-size:13px}
+@media(max-width:600px){.wrap{padding:15px 11px 32px}.card{padding:15px;border-radius:18px}.item{padding:18px 12px}.time{min-width:100px;font-size:13px}.subject{font-size:20px}.swap-controls{grid-template-columns:1fr 1fr}.swap-controls select{grid-column:1/-1}.swap-controls .btn{width:100%}}
+
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">School<span>Mate</span> <small style="font-size:11px;color:#91a0b8">v6</small></div><div class="date" id="today"></div></header>
+<header class="top"><div class="brand">School<span>Mate</span> <small style="font-size:11px;color:#91a0b8">v8</small></div><div class="date" id="today"></div></header>
 <h1>今日も、いい一日に。</h1><p class="sub">時間割と授業前の通知だけに、シンプルに。</p>
 <main class="grid">
 <section class="card next"><div class="eyebrow">NEXT CLASS</div><div class="nextname" id="nextName">時間割を読み込み中…</div><div class="meta" id="nextMeta"></div><div class="count" id="countdown"></div><div class="actions"><button class="btn small" onclick="exportCalendar()">カレンダーに時間割を登録</button></div><div class="hint" id="calendarStatus">iPadのカレンダーに登録すると、SchoolMateを閉じていても授業5分前に通知できます。</div></section>
@@ -33,7 +60,7 @@ footer{text-align:center;color:#9aa5b5;font-size:11px;margin-top:25px}
 <section class="card" style="grid-column:1/-1"><h2>日付ごとの時間割・授業変更</h2><p class="hint">火曜・木曜の1限を、その日だけ土曜日の何限にするか選べます。当日の休講・科目変更・時間変更にも対応します。</p><div class="field"><label for="specialDate">対象日</label><input id="specialDate" type="date" onchange="populateSaturdayPeriods();renderDayChangeSummary()"></div><div class="field"><label for="satPeriod">火曜・木曜の1限に入れる土曜日の授業</label><select id="satPeriod"><option value="">振替なし</option></select></div><div class="actions"><button class="btn small" onclick="saveSpecialPeriod()">この日の1限を設定</button><button class="btn secondary small" onclick="openDayEditor()">この日の時間割を変更</button><button class="btn danger small" onclick="clearDayChanges()">この日の変更を解除</button></div><div id="dayChangeSummary" class="hint" style="margin:12px 0 0"></div></section>
 
 </main>
-<footer>SchoolMate v7 • カレンダー通知対応<br>データはこのブラウザ内に保存されます。</footer>
+<footer>SchoolMate v8 • 授業変更をもっと簡単に<br>データはこのブラウザ内に保存されます。</footer>
 </div>
 <div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">入力</h3><div id="modalBody"></div><div class="dialog-actions"><button class="btn secondary" onclick="closeModal()">キャンセル</button><button class="btn" id="modalSave">保存</button></div></div></div>
 <script>
@@ -60,6 +87,7 @@ let selectedDay=(new Date().getDay()||1);if(selectedDay>5)selectedDay=1;
 let saveAction=()=>{};
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function subjectColor(name){const palette=['#6575e8','#19a38b','#e39a45','#b06bd6','#e16c8d','#4d9bd4','#8b9b45'];let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))>>>0;return palette[h%palette.length]}
 function mins(t){let [h,m]=t.split(':').map(Number);return h*60+m}
 function todayLabel(){return new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -78,16 +106,28 @@ function render(){
  else{nn.textContent='今日の授業は終了！';nm.textContent=todays.length?'おつかれさまでした':'今日の時間割はまだ登録されていません';cd.textContent='';}
  document.getElementById('dayTabs').innerHTML=['月','火','水','木','金','土'].map((d,i)=>`<button class="tab ${selectedDay===i+1?'active':''}" onclick="selectedDay=${i+1};render()">${d}</button>`).join('');
  const dayClasses=data.classes.filter(c=>c.day===selectedDay).sort((a,b)=>mins(a.start)-mins(b.start));
- document.getElementById('schedule').innerHTML=dayClasses.map((c,i)=>`<button type="button" class="item" onclick="openClassEditor(${c.id})" aria-label="${esc(c.name)}を編集"><span class="time">${c.start}–${c.end}</span><span class="subject">${esc(c.name)}</span><span class="item-edit">編集 ›</span></button>`).join('')||'<div class="empty">この曜日の授業はありません</div>';
+ document.getElementById('schedule').innerHTML=dayClasses.map((c,i)=>`<button type="button" class="item" style="--subject-color:${subjectColor(c.name)}" onclick="openClassEditor(${c.id})" aria-label="${esc(c.name)}を編集"><span class="time">${c.start}–${c.end}</span><span class="subject">${esc(c.name)}</span><span class="item-edit">編集 ›</span></button>`).join('')||'<div class="empty">この曜日の授業はありません</div>';
 }
 function populateSaturdayPeriods(){const sel=document.getElementById('satPeriod');if(!sel)return;const old=sel.value;const sat=weeklyClasses(6);sel.innerHTML='<option value="">振替なし</option>'+sat.map((c,i)=>`<option value="${i+1}">土曜${i+1}限：${esc(c.name)}（${c.start}）</option>`).join('');const key=document.getElementById('specialDate')?.value;if(key)sel.value=data.specialPeriods[key]?String(data.specialPeriods[key]):'';}
 function renderDayChangeSummary(){const el=document.getElementById('dayChangeSummary'),date=document.getElementById('specialDate')?.value;if(!el||!date)return;const d=parseDate(date),key=date,sp=data.specialPeriods[key],ov=data.dateOverrides[key];let parts=[];if(sp)parts.push(`1限：土曜${sp}限を振替`);if(ov)parts.push('当日の時間割を個別に変更済み');el.textContent=parts.length?parts.join(' ／ '):'この日に個別の変更はありません。';}
 function saveSpecialPeriod(){const date=document.getElementById('specialDate').value;if(!date){alert('対象日を選んでね');return}const d=parseDate(date),v=document.getElementById('satPeriod').value;if(d.getDay()!==2&&d.getDay()!==4){alert('火曜日か木曜日を選んでね');return}if(v)data.specialPeriods[date]=Number(v);else delete data.specialPeriods[date];save();render();alert('この日の1限の振替を保存したよ');}
-function openDayEditor(){const date=document.getElementById('specialDate').value;if(!date){alert('対象日を選んでね');return}const d=parseDate(date),key=date;let list=data.dateOverrides[key]||weeklyClasses(d.getDay());const body=`<p class="hint">${date} の授業を編集します。ここでの変更はこの日だけに反映され、通常の時間割は変わりません。</p>${list.map((c,i)=>`<div class="manage-row"><div class="manage-info"><strong>${esc(c.name)}</strong><small>${c.start}〜${c.end}</small></div><button class="btn touch" onclick="editDayClass('${date}',${i})">編集</button><button class="btn danger touch" onclick="removeDayClass('${date}',${i})">休講</button></div>`).join('')||'<div class="empty">この日の授業はありません。</div>'}<button class="btn secondary touch" style="width:100%;margin-top:12px" onclick="addDayClass('${date}')">＋ この日だけ授業を追加</button>`;modal('当日の時間割を変更',body,()=>true);}
+function openDayEditor(){
+ const date=document.getElementById('specialDate').value;if(!date){alert('対象日を選んでね');return}
+ const list=ensureDayOverride(date);
+ const sourceOptions=data.classes.slice().sort((a,b)=>a.day-b.day||mins(a.start)-mins(b.start)).map(c=>`<option value="${c.id}">${days[c.day]}曜 ${c.start} ${esc(c.name)}</option>`).join('');
+ const body=`<p class="hint">変更したい時間の「科目を変更」から、曜日を問わず好きな登録済み科目を選べます。元の時間割にある科目は消えず、選んだ日のこの時間だけが変わります。</p>${list.map((c,i)=>`<div class="swap-row"><div class="swap-head"><strong>${i+1}限相当：${esc(c.name)}</strong><small>${c.start}〜${c.end}</small></div><div class="swap-controls"><select id="swap-${i}"><option value="">変更先の科目を選択</option>${sourceOptions}</select><button type="button" class="btn touch" onclick="changeDaySubject('${date}',${i})">科目を変更</button><button type="button" class="btn secondary touch" onclick="editDayClass('${date}',${i})">時刻など</button><button type="button" class="btn danger touch" onclick="removeDayClass('${date}',${i})">休講</button></div></div>`).join('')||'<div class="empty">この日の授業はありません。</div>'}<button class="btn secondary touch" style="width:100%;margin-top:14px" onclick="addDayClass('${date}')">＋ この日だけ授業を追加</button>`;
+ modal('この日の授業を変更',body,()=>true);
+}
 function ensureDayOverride(date){if(!data.dateOverrides[date])data.dateOverrides[date]=effectiveClasses(parseDate(date)).map(c=>({...c,materials:[...(c.materials||[])]}));return data.dateOverrides[date];}
-function editDayClass(date,i){const list=ensureDayOverride(date),c=list[i];if(!c)return;const body=`<label class="field">科目名<input id="dName" value="${esc(c.name)}"></label><label class="field">開始<input id="dStart" type="time" value="${c.start}"></label><label class="field">終了<input id="dEnd" type="time" value="${c.end}"></label>`;modal('当日の授業を編集',body,()=>{const name=document.getElementById('dName').value.trim(),start=document.getElementById('dStart').value,end=document.getElementById('dEnd').value;if(!name||!start||!end||mins(end)<=mins(start)){alert('科目名と正しい時刻を入力してね');return false}Object.assign(c,{name,start,end,room:''});save();render();openDayEditor();return false;});}
+function changeDaySubject(date,i){
+ const sourceId=Number(document.getElementById(`swap-${i}`)?.value);if(!sourceId){alert('変更先の科目を選んでね');return}
+ const source=data.classes.find(c=>c.id===sourceId),list=ensureDayOverride(date),target=list[i];if(!source||!target)return;
+ Object.assign(target,{name:source.name,room:source.room||'',materials:[...(source.materials||[])],sourceNote:`${days[source.day]}曜日の${source.name}に変更`});
+ save();render();openDayEditor();
+}
+function editDayClass(date,i){const list=ensureDayOverride(date),c=list[i];if(!c)return;const body=`<label class="field">科目名<input id="dName" value="${esc(c.name)}"></label><label class="field">開始<input id="dStart" type="time" value="${c.start}"></label><label class="field">終了<input id="dEnd" type="time" value="${c.end}"></label>`;modal('授業名・時間を調整',body,()=>{const name=document.getElementById('dName').value.trim(),start=document.getElementById('dStart').value,end=document.getElementById('dEnd').value;if(!name||!start||!end||mins(end)<=mins(start)){alert('科目名と正しい時刻を入力してね');return false}Object.assign(c,{name,start,end,room:''});save();render();openDayEditor();return false;});}
 function removeDayClass(date,i){const list=ensureDayOverride(date);list.splice(i,1);save();render();openDayEditor();}
-function addDayClass(date){const d=parseDate(date);const body=`<label class="field">科目名<input id="dName" placeholder="例：数学Ⅱ"></label><label class="field">開始<input id="dStart" type="time" value="08:50"></label><label class="field">終了<input id="dEnd" type="time" value="09:40"></label>`;modal('この日だけ授業を追加',body,()=>{const name=document.getElementById('dName').value.trim(),start=document.getElementById('dStart').value,end=document.getElementById('dEnd').value;if(!name||!start||!end||mins(end)<=mins(start)){alert('科目名と正しい時刻を入力してね');return false}ensureDayOverride(date).push({id:Date.now(),day:d.getDay(),name,start,end,room:'',materials:[]});save();render();openDayEditor();return false;});}
+function addDayClass(date){const d=parseDate(date);const body=`<label class="field">科目名<input id="dName" placeholder="例：数学Ⅱ"></label><label class="field">開始<input id="dStart" type="time" value="08:40"></label><label class="field">終了<input id="dEnd" type="time" value="09:30"></label>`;modal('この日だけ授業を追加',body,()=>{const name=document.getElementById('dName').value.trim(),start=document.getElementById('dStart').value,end=document.getElementById('dEnd').value;if(!name||!start||!end||mins(end)<=mins(start)){alert('科目名と正しい時刻を入力してね');return false}ensureDayOverride(date).push({id:Date.now(),day:d.getDay(),name,start,end,room:'',materials:[]});save();render();openDayEditor();return false;});}
 function clearDayChanges(){const date=document.getElementById('specialDate').value;if(!date)return;if(!confirm(`${date} の個別変更を解除する？`))return;delete data.dateOverrides[date];delete data.specialPeriods[date];save();render();}
 function icsEscape(value){return String(value||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
 function toUtcStamp(date,time){const [h,m]=time.split(':').map(Number);const d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m,0);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'T'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'00Z';}
