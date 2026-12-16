@@ -27,13 +27,13 @@ footer{text-align:center;color:#9aa5b5;font-size:11px;margin-top:25px}
 <header class="top"><div class="brand">School<span>Mate</span> <small style="font-size:11px;color:#91a0b8">v6</small></div><div class="date" id="today"></div></header>
 <h1>今日も、いい一日に。</h1><p class="sub">時間割と授業前の通知だけに、シンプルに。</p>
 <main class="grid">
-<section class="card next"><div class="eyebrow">NEXT CLASS</div><div class="nextname" id="nextName">時間割を読み込み中…</div><div class="meta" id="nextMeta"></div><div class="count" id="countdown"></div><div class="actions"><button class="btn secondary small" onclick="enableReminders()">10分前通知を設定</button></div><div class="hint" id="reminderStatus"></div></section>
+<section class="card next"><div class="eyebrow">NEXT CLASS</div><div class="nextname" id="nextName">時間割を読み込み中…</div><div class="meta" id="nextMeta"></div><div class="count" id="countdown"></div><div class="actions"><button class="btn small" onclick="exportCalendar()">カレンダーに時間割を登録</button></div><div class="hint" id="calendarStatus">iPadのカレンダーに登録すると、SchoolMateを閉じていても授業5分前に通知できます。</div></section>
 
 <section class="card" style="grid-column:1/-1"><h2>時間割</h2><div class="tabs" id="dayTabs"></div><div class="list" id="schedule"></div><div class="actions"><button class="btn secondary small" onclick="openClass()">＋ 授業を追加</button><button class="btn secondary small" onclick="openClassManager()">授業を管理・編集</button></div></section>
 <section class="card" style="grid-column:1/-1"><h2>日付ごとの時間割・授業変更</h2><p class="hint">火曜・木曜の1限を、その日だけ土曜日の何限にするか選べます。当日の休講・科目変更・時間変更にも対応します。</p><div class="field"><label for="specialDate">対象日</label><input id="specialDate" type="date" onchange="populateSaturdayPeriods();renderDayChangeSummary()"></div><div class="field"><label for="satPeriod">火曜・木曜の1限に入れる土曜日の授業</label><select id="satPeriod"><option value="">振替なし</option></select></div><div class="actions"><button class="btn small" onclick="saveSpecialPeriod()">この日の1限を設定</button><button class="btn secondary small" onclick="openDayEditor()">この日の時間割を変更</button><button class="btn danger small" onclick="clearDayChanges()">この日の変更を解除</button></div><div id="dayChangeSummary" class="hint" style="margin:12px 0 0"></div></section>
 
 </main>
-<footer>SchoolMate v6 • 試作版<br>データはこのブラウザ内に保存されます。</footer>
+<footer>SchoolMate v7 • カレンダー通知対応<br>データはこのブラウザ内に保存されます。</footer>
 </div>
 <div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">入力</h3><div id="modalBody"></div><div class="dialog-actions"><button class="btn secondary" onclick="closeModal()">キャンセル</button><button class="btn" id="modalSave">保存</button></div></div></div>
 <script>
@@ -55,6 +55,7 @@ const seed={
 };
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){data=seed}
 data.dateOverrides=data.dateOverrides||{};data.specialPeriods=data.specialPeriods||{};data.firedReminders=data.firedReminders||{};
+if(!data.firstPeriodTimeUpdated){for(let day=1;day<=6;day++){const first=data.classes.filter(c=>c.day===day).sort((a,b)=>mins(a.start)-mins(b.start))[0];if(first&&first.start==='08:50'&&first.end==='09:40'){first.start='08:40';first.end='09:30';}}data.firstPeriodTimeUpdated=true;}
 let selectedDay=(new Date().getDay()||1);if(selectedDay>5)selectedDay=1;
 let saveAction=()=>{};
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
@@ -88,8 +89,25 @@ function editDayClass(date,i){const list=ensureDayOverride(date),c=list[i];if(!c
 function removeDayClass(date,i){const list=ensureDayOverride(date);list.splice(i,1);save();render();openDayEditor();}
 function addDayClass(date){const d=parseDate(date);const body=`<label class="field">科目名<input id="dName" placeholder="例：数学Ⅱ"></label><label class="field">開始<input id="dStart" type="time" value="08:50"></label><label class="field">終了<input id="dEnd" type="time" value="09:40"></label>`;modal('この日だけ授業を追加',body,()=>{const name=document.getElementById('dName').value.trim(),start=document.getElementById('dStart').value,end=document.getElementById('dEnd').value;if(!name||!start||!end||mins(end)<=mins(start)){alert('科目名と正しい時刻を入力してね');return false}ensureDayOverride(date).push({id:Date.now(),day:d.getDay(),name,start,end,room:'',materials:[]});save();render();openDayEditor();return false;});}
 function clearDayChanges(){const date=document.getElementById('specialDate').value;if(!date)return;if(!confirm(`${date} の個別変更を解除する？`))return;delete data.dateOverrides[date];delete data.specialPeriods[date];save();render();}
-function enableReminders(){if(!('Notification' in window)){alert('この環境ではブラウザ通知に対応していません。次の授業カードはアプリ内で表示されます。');return}Notification.requestPermission().then(p=>{data.reminders=p==='granted';save();document.getElementById('reminderStatus').textContent=p==='granted'?'通知を許可しました。SchoolMateを開いている間、10分前に通知します。':'通知は許可されませんでした。SchoolMateを開いている間は画面内でお知らせします。';});}
-function checkReminders(){if(!data.reminders||!('Notification' in window)||Notification.permission!=='granted')return;const now=new Date(),today=dateKey(now),n=now.getHours()*60+now.getMinutes();effectiveClasses(now).forEach(c=>{const target=mins(c.start)-10,k=`${today}_${c.id}_${c.start}`;if(n>=target&&n<mins(c.start)&&!data.firedReminders[k]){new Notification('次の授業まであと10分',{body:`${c.name}`});data.firedReminders[k]=true;save();}});}
+function icsEscape(value){return String(value||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
+function toUtcStamp(date,time){const [h,m]=time.split(':').map(Number);const d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m,0);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'T'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'00Z';}
+function exportCalendar(){
+ const start=new Date();start.setHours(0,0,0,0);const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SchoolMate//Timetable//JA','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:SchoolMate 授業時間割','X-WR-TIMEZONE:Asia/Tokyo'];
+ let count=0;
+ for(let offset=0;offset<365;offset++){
+  const date=new Date(start);date.setDate(start.getDate()+offset);
+  for(const c of effectiveClasses(date)){
+   if(!c.start||!c.end||mins(c.end)<=mins(c.start))continue;
+   const key=dateKey(date),uid=String(c.id)+'-'+key+'@schoolmate.local';
+   lines.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+toUtcStamp(new Date(),'00:00'),'DTSTART:'+toUtcStamp(date,c.start),'DTEND:'+toUtcStamp(date,c.end),'SUMMARY:'+icsEscape(c.name),'DESCRIPTION:'+icsEscape('SchoolMate 時間割'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(c.name+'の授業が5分後に始まります'),'TRIGGER:-PT5M','END:VALARM','END:VEVENT');count++;
+  }
+ }
+ lines.push('END:VCALENDAR');
+ const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SchoolMate_時間割.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ document.getElementById('calendarStatus').textContent='時間割をカレンダー用ファイルにしました。授業 '+count+' 件（今後365日分）です。ファイルを開いてカレンダーに追加してね。時間割を変更したら、もう一度書き出して更新してね。';
+}
+
 function modal(title,body,onSave){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;saveAction=onSave;document.getElementById('modalSave').onclick=()=>{if(saveAction())closeModal()};document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function openClass(){modal('授業を追加',`<label class="field">曜日<select id="fDay">${['月','火','水','木','金'].map((d,i)=>`<option value="${i+1}" ${selectedDay===i+1?'selected':''}>${d}曜日</option>`).join('')}</select></label><label class="field">科目名<input id="fName" placeholder="例：数学Ⅱ"></label><label class="field">開始時刻<input id="fStart" type="time" value="08:50"></label><label class="field">終了時刻<input id="fEnd" type="time" value="09:40"></label>`,()=>{let name=document.getElementById('fName').value.trim(),start=document.getElementById('fStart').value,end=document.getElementById('fEnd').value;if(!name||!start||!end){alert('科目名と時刻を入力してね');return false}data.classes.push({id:Date.now(),day:Number(document.getElementById('fDay').value),name,start,end,room:'',materials:[]});selectedDay=Number(document.getElementById('fDay').value);save();render();return true})}
@@ -120,6 +138,6 @@ function askDeleteClass(id){
 function confirmDeleteClass(id){
  data.classes=data.classes.filter(x=>x.id!==id);save();render();openClassManager();
 }
-render();setInterval(()=>{render();checkReminders()},15000);
+render();
 </script>
 </body></html>
